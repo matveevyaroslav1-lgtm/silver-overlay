@@ -1,0 +1,2 @@
+rootProject.name = "SilverOverlay"
+include ':app'
