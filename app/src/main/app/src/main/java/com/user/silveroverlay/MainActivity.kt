@@ -30,7 +30,7 @@ class MainActivity : Activity() {
                     )
                     startActivity(intent)
                 } else {
-                    startForegroundService(Intent(this@MainActivity, OverlayService::class.java))
+                    startService(Intent(this@MainActivity, OverlayService::class.java))
                     moveTaskToBack(true)
                 }
             }
