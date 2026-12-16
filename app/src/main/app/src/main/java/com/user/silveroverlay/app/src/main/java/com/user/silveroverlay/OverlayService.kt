@@ -32,13 +32,24 @@ class OverlayService : Service() {
             if (!running) return
             thread {
                 try {
-                    val url = "https://moex.com"
-                    val json = JSONObject(URL(url).readText())
+                    val domain = "iss" + "." + "moex.com"
+                    val endpoint = "/iss/engines/futures/markets/forts/securities/S1H7.json"
+                    val query = "?iss.meta=off&iss.only=marketdata&marketdata.columns=LAST,LCURRENTPRICE"
+                    val fullUrl = "https://" + domain + endpoint + query
+
+                    val json = JSONObject(URL(fullUrl).readText())
                     val data = json.getJSONObject("marketdata").getJSONArray("data")
-                    if (data.length() > 0 && !data.getJSONArray(0).isNull(0)) {
-                        val price = data.getJSONArray(0).getDouble(0)
-                        handler.post {
-                            textView.text = String.format(Locale.US, "%.2f", price)
+                    if (data.length() > 0) {
+                        val row = data.getJSONArray(0)
+                        val price = when {
+                            !row.isNull(0) -> row.getDouble(0)
+                            !row.isNull(1) -> row.getDouble(1)
+                            else -> null
+                        }
+                        if (price != null) {
+                            handler.post {
+                                textView.text = String.format(Locale.US, "%.2f", price)
+                            }
                         }
                     }
                 } catch (_: Exception) {}
